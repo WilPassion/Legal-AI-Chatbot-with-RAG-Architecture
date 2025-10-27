@@ -1,4 +1,4 @@
-<img align="center" src="docs/images/banner_squad-3.PNG" alt="Banner Squad 3" width="1000">   
+<img align="center" src="assets/banner_squad-3.PNG" alt="Banner Squad 3" width="1000">   
 
                                                         LEGAL RAG CHATBOT
 
