@@ -1,0 +1,35 @@
+# =============================
+# Projeto 4 - Legal RAG Chatbot
+# =============================
+
+# Ambientes Virtuais 
+venv/
+.env/
+.env.bak
+*.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Configurações do AWS CLI e Credenciais
+.aws/
+*.pem
+*.key
+credentials.json
+aws_credentials/
+aws_config/  
+
+# Configurações Locais 
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.code-workspace
