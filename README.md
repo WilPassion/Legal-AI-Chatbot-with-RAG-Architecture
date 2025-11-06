@@ -37,10 +37,10 @@ Esse projeto trata-se de um Chatbot Jurídico RAG, que é uma solução de consu
 <table>
 
   <tr>
-      <td><a href="https://www.linkedin.com/in/emillysalmeida/"><img src="docs/images/developer-emilly.png" alt="Emilly Almeida" width="140"/></a><br><b>Emilly Almeida</b></td>  
-      <td><a href="https://www.linkedin.com/in/guilherme-luca-650b0233a/"><img src="docs/images/developer-guilherme.png" alt="Guilherme Silva" width="140"/></a><br><b>Guilherme Silva</b></td>  
-      <td><a href="https://www.linkedin.com/in/victor-fernando-de-souza-munk-aa33b530b/"><img src="docs/images/developer-victor.png" alt="Victor Munk" width="140"/></a><br><b>Victor Munk</b></td>  
-      <td><a href="https://www.linkedin.com/in/william-santos-194a76131/"><img src="docs/images/developer-william.png" alt="William Santos" width="140"/></a><br><b>William Santos</b></td>     
+      <td><a href="https://www.linkedin.com/in/emillysalmeida/"><img src="assets/developer-emilly.png" alt="Emilly Almeida" width="140"/></a><br><b>Emilly Almeida</b></td>  
+      <td><a href="https://www.linkedin.com/in/guilherme-luca-650b0233a/"><img src="assets/developer-guilherme.png" alt="Guilherme Silva" width="140"/></a><br><b>Guilherme Silva</b></td>  
+      <td><a href="https://www.linkedin.com/in/victor-fernando-de-souza-munk-aa33b530b/"><img src="assets/developer-victor.png" alt="Victor Munk" width="140"/></a><br><b>Victor Munk</b></td>  
+      <td><a href="https://www.linkedin.com/in/william-santos-194a76131/"><img src="assets/developer-william.png" alt="William Santos" width="140"/></a><br><b>William Santos</b></td>     
   </tr>
 
 </table>  
