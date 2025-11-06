@@ -1,6 +1,6 @@
 # AWS e Logs 
-boto3==1.34.51           # SDK para AWS
-botocore==1.34.51        # Dependência interna do boto3 (mesma versão)
+boto3                    # SDK para AWS
+botocore                 # Dependência interna do boto3
 watchtower==3.0.1        # Envio de logs Python para o CloudWatch
 
 # LangChain e LLMs 
