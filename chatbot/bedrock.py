@@ -27,8 +27,7 @@ def get_bedrock_llm(model_id="anthropic.claude-3-sonnet-20240229-v1:0"):
     )
     return llm
 
-def get_bedrock_embeddings(model_id="amazon.titan-embed-text-v1"):
-    """Retorna uma instância do modelo de Embeddings do Bedrock."""
+def get_bedrock_embeddings(model_id="amazon.titan-embed-text-v2:0"):
     logger.info(f"Carregando Embeddings: {model_id}")
     embeddings = BedrockEmbeddings(
         client=bedrock_runtime_client,
