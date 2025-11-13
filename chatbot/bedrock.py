@@ -14,8 +14,8 @@ bedrock_runtime_client = boto3.client(
 
 logger.info(f"Cliente Bedrock inicializado na região: {AWS_REGION}")
 
-def get_bedrock_llm(model_id="anthropic.claude-3-haiku-20240307-v1:0"):
-    """Retorna uma instância do LLM do Bedrock."""
+def get_bedrock_llm(model_id="us.amazon.nova-micro-v1:0"):
+    """Retorna uma instância do LLM do Bedrock usando o Nova Micro"""
     logger.info(f"Carregando LLM: {model_id}")
     llm = ChatBedrock(
         client=bedrock_runtime_client,
@@ -28,6 +28,7 @@ def get_bedrock_llm(model_id="anthropic.claude-3-haiku-20240307-v1:0"):
     return llm
 
 def get_bedrock_embeddings(model_id="amazon.titan-embed-text-v2:0"):
+    """Retorna a instância de embeddings usando Titan (free tier)."""
     logger.info(f"Carregando Embeddings: {model_id}")
     embeddings = BedrockEmbeddings(
         client=bedrock_runtime_client,
