@@ -12,30 +12,45 @@ try:
     if vectorstore is None:
         raise RuntimeError("Falha ao carregar o vector store. Execute o ingest.py.")
 
-    retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+    # k=2 reduz chance de alucinação
+    retriever = vectorstore.as_retriever(search_kwargs={"k": 2})
+
 except Exception as e:
     logger.error(f"Erro fatal ao inicializar componentes do RAG: {e}")
     llm, retriever = None, None
 
+# PROMPT ANTI-ALUCINAÇÃO (VERSÃO RÍGIDA)
 prompt_template = """
-Você é um assistente jurídico. Responda SOMENTE com base no contexto abaixo.
-Se não houver informações relevantes, responda exatamente:
+Você é um assistente jurídico extremamente rigoroso.
+Responda exclusivamente com base no CONTEXTO fornecido.
+Se a resposta não estiver claramente presente no contexto, responda exatamente:
 
 "Com base nos documentos fornecidos, não encontrei a informação."
 
-Não invente respostas.
+⚠️ Não invente nada.
+⚠️ Não faça inferências.
+⚠️ Não complete trechos.
+⚠️ Não utilize conhecimento externo.
+⚠️ Se houver qualquer dúvida, responda que não encontrou.
 
-Contexto:
+---
+
+CONTEXTOS RELEVANTES:
 {context}
 
-Pergunta:
+---
+
+PERGUNTA:
 {question}
 
-Resposta:
+---
+
+RESPOSTA (baseada 100% no contexto):
 """
 
 PROMPT = PromptTemplate(
-    template=prompt_template, input_variables=["context", "question"]
+    template=prompt_template,
+    input_variables=["context", "question"]
 )
 
 def get_rag_chain():
@@ -45,7 +60,7 @@ def get_rag_chain():
         
     qa_chain = RetrievalQA.from_chain_type(
         llm=llm,
-        chain_type="stuff",
+        chain_type="map_reduce",  # EVITA ALUCINAÇÃO
         retriever=retriever,
         chain_type_kwargs={"prompt": PROMPT},
         return_source_documents=True
@@ -66,6 +81,7 @@ def query_rag(question_text):
 
         logger.info(f"Resposta gerada: '{answer}'")
 
+        # Log das fontes
         sources = response.get('source_documents', [])
         if sources:
             source_files = list(set([doc.metadata.get('source', 'N/A') for doc in sources]))
