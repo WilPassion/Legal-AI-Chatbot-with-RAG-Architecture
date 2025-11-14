@@ -6,8 +6,11 @@ from .logger import logger
 
 s3_client = boto3.client('s3')
 
+PROCESS_PATTERN = r"\b\d{9,12}\b"
+
 def extract_process_numbers(text):
-    return re.findall(r'\b\d{7,14}\b', text)
+    numbers = re.findall(PROCESS_PATTERN, text)
+    return list(set(numbers))
 
 def load_docs_from_s3(bucket_name, s3_prefix):
     docs = []
@@ -20,25 +23,23 @@ def load_docs_from_s3(bucket_name, s3_prefix):
 
         for page in pages:
             if "Contents" not in page:
-                logger.warning(f"Nenhum objeto encontrado em 's3://{bucket_name}/{s3_prefix}'")
                 continue
 
-            for obj in page['Contents']:
-                key = obj['Key']
-                if key.endswith('.pdf'):
+            for obj in page["Contents"]:
+                key = obj["Key"]
+                if key.endswith(".pdf"):
                     local_filename = os.path.join(temp_dir, os.path.basename(key))
                     s3_client.download_file(bucket_name, key, local_filename)
 
                     loader = PyPDFLoader(local_filename)
-                    loaded = loader.load_and_split()
+                    loaded_docs = loader.load()
 
-                    for d in loaded:
-                        nums = extract_process_numbers(d.page_content)
-                        if nums:
-                            d.metadata["process_numbers"] = nums
+                    for d in loaded_docs:
+                        numbers = extract_process_numbers(d.page_content)
+                        d.metadata["process_numbers"] = ",".join(numbers) if numbers else None
                         d.metadata["source"] = key
-                        docs.append(d)
 
+                    docs.extend(loaded_docs)
                     os.remove(local_filename)
 
         return docs
