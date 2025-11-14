@@ -31,7 +31,7 @@ Se a resposta não estiver claramente presente no contexto, responda exatamente:
 2. Não invente nada.
 3. Se algo não estiver no texto, diga literalmente:
 "Com base nos documentos fornecidos, não encontrei a informação."
-4. Quando possível, cite o trecho exato do documento para justificar a resposta.
+4. Cite apenas trechos explicitamente presentes, quando aplicável.
 5. Priorize correspondências exatas de números de processo.
 6. Não faça inferências.
 7. Não complete trechos.
@@ -62,10 +62,11 @@ def get_rag_chain():
     if not llm or not retriever:
         logger.error("Componentes do RAG não estão inicializados.")
         return None
-        
+
+    # chain_type="stuff" aceita prompt diretamente (map_reduce NÃO aceita)
     qa_chain = RetrievalQA.from_chain_type(
         llm=llm,
-        chain_type="map_reduce",  # EVITA ALUCINAÇÃO
+        chain_type="stuff",  
         retriever=retriever,
         chain_type_kwargs={"prompt": PROMPT},
         return_source_documents=True
@@ -81,19 +82,18 @@ def query_rag(question_text):
     try:
         logger.info(f"Processando query: '{question_text}'")
         response = rag_chain.invoke({"query": question_text})
-        
-        answer = response.get('result', 'Não foi possível gerar uma resposta.')
 
+        answer = response.get("result", "Não foi possível gerar uma resposta.")
         logger.info(f"Resposta gerada: '{answer}'")
 
         # Log das fontes
-        sources = response.get('source_documents', [])
+        sources = response.get("source_documents", [])
         if sources:
-            source_files = list(set([doc.metadata.get('source', 'N/A') for doc in sources]))
+            source_files = list(set([doc.metadata.get("source", "N/A") for doc in sources]))
             logger.info(f"Fontes utilizadas: {source_files}")
 
         return answer
-    
+
     except Exception as e:
         logger.error(f"Erro ao processar query no RAG: {e}")
         return "Ocorreu um erro ao processar sua pergunta."
