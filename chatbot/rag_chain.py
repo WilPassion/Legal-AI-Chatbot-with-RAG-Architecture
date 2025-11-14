@@ -1,8 +1,12 @@
+import re
 from langchain.chains import RetrievalQA
 from langchain.prompts import PromptTemplate
 from .bedrock import get_bedrock_llm, get_bedrock_embeddings
 from .database import load_vector_store
 from .logger import logger
+
+def extract_query_process_numbers(text):
+    return re.findall(r'\b\d{7,14}\b', text)
 
 try:
     llm = get_bedrock_llm()
@@ -11,7 +15,6 @@ try:
 
     if vectorstore is None:
         raise RuntimeError("Falha ao carregar o vector store. Execute o ingest.py.")
-
     # k=2 reduz chance de alucinação
     retriever = vectorstore.as_retriever(search_kwargs={"k": 2})
 
@@ -60,13 +63,11 @@ PROMPT = PromptTemplate(
 
 def get_rag_chain():
     if not llm or not retriever:
-        logger.error("Componentes do RAG não estão inicializados.")
         return None
 
-    # chain_type="stuff" aceita prompt diretamente (map_reduce NÃO aceita)
     qa_chain = RetrievalQA.from_chain_type(
         llm=llm,
-        chain_type="stuff",  
+        chain_type="stuff",
         retriever=retriever,
         chain_type_kwargs={"prompt": PROMPT},
         return_source_documents=True
@@ -80,13 +81,20 @@ def query_rag(question_text):
         return "Desculpe, o sistema de consulta está indisponível."
 
     try:
-        logger.info(f"Processando query: '{question_text}'")
+        process_numbers = extract_query_process_numbers(question_text)
+
+        if process_numbers:
+            docs = vectorstore.similarity_search(process_numbers[0], k=4)
+            if docs:
+                context = "\n\n".join(d.page_content for d in docs)
+                return rag_chain.combine_documents_chain.run({
+                    "context": context,
+                    "question": question_text
+                })
+
         response = rag_chain.invoke({"query": question_text})
-
         answer = response.get("result", "Não foi possível gerar uma resposta.")
-        logger.info(f"Resposta gerada: '{answer}'")
 
-        # Log das fontes
         sources = response.get("source_documents", [])
         if sources:
             source_files = list(set([doc.metadata.get("source", "N/A") for doc in sources]))

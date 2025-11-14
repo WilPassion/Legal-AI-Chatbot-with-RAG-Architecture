@@ -1,14 +1,17 @@
 import boto3
 from langchain_community.document_loaders import PyPDFLoader
 import os
+import re
 from .logger import logger
 
 s3_client = boto3.client('s3')
 
+def extract_process_numbers(text):
+    return re.findall(r'\b\d{7,14}\b', text)
+
 def load_docs_from_s3(bucket_name, s3_prefix):
-    """Baixa PDFs de uma pasta no S3 e os carrega na memória."""
     docs = []
-    temp_dir = "/tmp/pdf_docs" # Diretório temporário na EC2
+    temp_dir = "/tmp/pdf_docs"
     os.makedirs(temp_dir, exist_ok=True)
 
     try:
@@ -19,24 +22,27 @@ def load_docs_from_s3(bucket_name, s3_prefix):
             if "Contents" not in page:
                 logger.warning(f"Nenhum objeto encontrado em 's3://{bucket_name}/{s3_prefix}'")
                 continue
-                
+
             for obj in page['Contents']:
                 key = obj['Key']
                 if key.endswith('.pdf'):
                     local_filename = os.path.join(temp_dir, os.path.basename(key))
-                    
-                    logger.info(f"Baixando {key} para {local_filename}")
                     s3_client.download_file(bucket_name, key, local_filename)
-                    
-                    # Dica 1: Usando PyPDFLoader
+
                     loader = PyPDFLoader(local_filename)
-                    loaded_docs = loader.load_and_split()
-                    docs.extend(loaded_docs)
-                    logger.info(f"Carregado {len(loaded_docs)} páginas de {key}")
-                    
-                    os.remove(local_filename) # Limpa o arquivo temporário
-        
+                    loaded = loader.load_and_split()
+
+                    for d in loaded:
+                        nums = extract_process_numbers(d.page_content)
+                        if nums:
+                            d.metadata["process_numbers"] = nums
+                        d.metadata["source"] = key
+                        docs.append(d)
+
+                    os.remove(local_filename)
+
         return docs
+
     except Exception as e:
         logger.error(f"Erro ao carregar documentos do S3: {e}")
         return []
