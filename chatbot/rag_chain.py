@@ -5,6 +5,7 @@ from .bedrock import get_bedrock_llm, get_bedrock_embeddings
 from .database import load_vector_store
 from .logger import logger
 
+
 # -------------------------
 # EXTRAÇÃO DO NÚMERO DO PROCESSO
 # -------------------------
@@ -12,6 +13,7 @@ from .logger import logger
 def extract_query_process_numbers(text):
     """Extrai números de processo (7 a 14 dígitos)."""
     return re.findall(r'\b\d{7,14}\b', text)
+
 
 # -------------------------
 # INICIALIZAÇÃO DO RAG
@@ -66,6 +68,7 @@ PROMPT = PromptTemplate(
     input_variables=["context", "question"]
 )
 
+
 # -------------------------
 # CRIAÇÃO DO RAG CHAIN
 # -------------------------
@@ -82,56 +85,71 @@ def get_rag_chain():
         return_source_documents=True
     )
 
+
 rag_chain = get_rag_chain()
 
 
 # -------------------------
-# CONSULTA AO RAG
-# INCLUINDO BUSCA POR PROCESSO
+# CONSULTA AO RAG (RETORNO CORRIGIDO)
 # -------------------------
 
 def query_rag(question_text):
+    """
+    SEMPRE retorna: (answer, files)
+    - answer: string
+    - files: lista de PDFs encontrados (pode ser [])
+    """
     if not rag_chain:
-        return "Desculpe, o sistema de consulta está indisponível."
+        return "Desculpe, o sistema de consulta está indisponível.", []
 
     try:
-        # 1. Tenta extrair número(s) de processo
+        # 1. Extrair possíveis números de processo
         process_numbers = extract_query_process_numbers(question_text)
 
-        # ============================
-        #  BUSCA POR NÚMERO DE PROCESSO (CORREÇÃO PRINCIPAL)
-        # ============================
+        # ======================================================
+        #  BUSCA POR NÚMERO DE PROCESSO
+        # ======================================================
         if process_numbers:
             proc = process_numbers[0]
             logger.info(f"Buscando documentos para o processo: {proc}")
 
             docs = vectorstore.similarity_search(proc, k=6)
 
-            if docs:
-                context = "\n\n".join(d.page_content for d in docs)
+            if not docs:
+                return (
+                    f"Nenhum documento encontrado contendo o número de processo {proc}.",
+                    []
+                )
 
-                response = rag_chain.invoke({
-                    "query": question_text,
-                    "context": context
-                })
+            # Monta contexto com os documentos encontrados
+            context = "\n\n".join(d.page_content for d in docs)
 
-                return response.get("result", "Não foi possível gerar resposta.")
+            response = rag_chain.invoke({
+                "query": question_text,
+                "context": context
+            })
 
-        # ============================
-        #  SEM PROCESSO → RAG NORMAL
-        # ============================
+            answer = response.get("result", "Não foi possível gerar resposta.")
+            files = list(set([d.metadata.get("source", "N/A") for d in docs]))
+
+            return answer, files
+
+        # ======================================================
+        #  RAG NORMAL (SEM PROCESSO)
+        # ======================================================
         response = rag_chain.invoke({"query": question_text})
 
         answer = response.get("result", "Não foi possível gerar resposta.")
 
-        # Log das fontes
-        sources = response.get("source_documents", [])
-        if sources:
-            source_files = list(set([doc.metadata.get("source", "N/A") for doc in sources]))
-            logger.info(f"Fontes usadas: {source_files}")
+        # Extrair lista de PDFs usados
+        source_docs = response.get("source_documents", [])
+        files = list(set([
+            d.metadata.get("source", "N/A")
+            for d in source_docs
+        ]))
 
-        return answer
+        return answer, files
 
     except Exception as e:
         logger.error(f"Erro ao processar query no RAG: {e}")
-        return "Ocorreu um erro ao processar sua pergunta."
+        return "Ocorreu um erro ao processar sua pergunta.", []
