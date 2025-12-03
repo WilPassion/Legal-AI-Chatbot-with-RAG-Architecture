@@ -15,14 +15,14 @@ try:
 
     if vectorstore is None:
         raise RuntimeError("Falha ao carregar o vector store. Execute o ingest.py.")
-    # k=2 reduz chance de alucinação
+
     retriever = vectorstore.as_retriever(search_kwargs={"k": 2})
 
 except Exception as e:
     logger.error(f"Erro fatal ao inicializar componentes do RAG: {e}")
     llm, retriever = None, None
 
-# PROMPT ANTI-ALUCINAÇÃO (VERSÃO RÍGIDA)
+# PROMPT ANTI-ALUCINAÇÃO
 prompt_template = """
 Você é um assistente jurídico extremamente rigoroso.
 Responda exclusivamente com base no CONTEXTO fornecido.
@@ -76,25 +76,45 @@ def get_rag_chain():
 
 rag_chain = get_rag_chain()
 
+
+# ======================================
+#      QUERY PRINCIPAL DO RAG
+# ======================================
+
 def query_rag(question_text):
     if not rag_chain:
         return "Desculpe, o sistema de consulta está indisponível."
 
     try:
+        # Tenta extrair números de processo
         process_numbers = extract_query_process_numbers(question_text)
 
+        # -----------------------------------------
+        # 1) BUSCA DIRETA PELO NÚMERO DO PROCESSO
+        # -----------------------------------------
         if process_numbers:
-            docs = vectorstore.similarity_search(process_numbers[0], k=4)
+            target = process_numbers[0]
+            docs = vectorstore.similarity_search(target, k=4)
+
             if docs:
                 context = "\n\n".join(d.page_content for d in docs)
-                return rag_chain.combine_documents_chain.run({
+                
+                # Execução usando .invoke() – CORRETA
+                response = rag_chain.combine_documents_chain.invoke({
                     "context": context,
                     "question": question_text
                 })
 
-        response = rag_chain.invoke({"query": question_text})
+                return response
+
+        # -------------------------------------------------
+        # 2) BUSCA NORMAL (sem número de processo)
+        # -------------------------------------------------
+        response = rag_chain.invoke({"question": question_text})
+
         answer = response.get("result", "Não foi possível gerar uma resposta.")
 
+        # Log das fontes
         sources = response.get("source_documents", [])
         if sources:
             source_files = list(set([doc.metadata.get("source", "N/A") for doc in sources]))
