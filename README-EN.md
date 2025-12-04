@@ -23,8 +23,14 @@ This project ia a legal chatbot based on RAG (Retrieval-Augmented Generation), r
 
 </div><br>
 
-### **📁 Folder and File Structure:**  
-The repository is organized to keep the code clean, modular and easy to navigate. The main folders set apart visual assets, chatbot core and the dataset used in processing. Essential files such as documentation and dependencies remain at the project root, ensuring a simple and efficient structure for development, maintenance and future extensions:
+<!-- Architecture -->  
+<div align="center">  
+  <img src="assets/arquitetura.gif" alt="Architecture" width="860"/>  
+  <p>Application Architecture</p>  
+</div>  
+
+> ### **📁 Folder and File Structure:**  
+> The repository is organized to keep the code clean, modular and easy to navigate. The main folders set apart visual assets, chatbot core and the dataset used in processing. Essential files such as documentation and dependencies remain at the project root, ensuring a simple and efficient structure for development, maintenance and future extensions:
 
 
     📂 legal-rag-chatbot/  
@@ -45,7 +51,7 @@ The repository is organized to keep the code clean, modular and easy to navigate
     
 ----------------------------------------------------------------------------------------------------    
 
-### 🛠️ **Project Development:**
+> ### 🛠️ **Project Development:**
 > The environment was made on a EC2 instance, including dependency installations, AWS access configuration and pipeline exectution. Then, the RAG flow (Retrieval-Augmented Generation) was fully implemented involving:
 
 🟣 Extraction and processing of legal documents uploaded to the S3 bucket.  
@@ -56,7 +62,7 @@ The repository is organized to keep the code clean, modular and easy to navigate
 
 > For the text generation and comprehension was used the **us.amazon.nova-micro-v1:0** model from Bedrock.
 
-### ☁️ **Cloud Infrastructure:** 
+> ### ☁️ **Cloud Infrastructure:** 
 > The development of the Legal RAG Chatbot was structured to ensure fluid integration across all AWS components. The project runs on an Amazon EC2 instance responsible for orchestrating the entire pipeline - from receiving messages in Telegram to querying documents stored in Amazon S3.  
 >
 > * IAM Role created with the required permissions: **BedrockLangChainEC2Role**  
@@ -139,7 +145,7 @@ These logs help monitor chatbot behavior, diagnose issues and track events in re
 
 ---------------------------------------------------------------------------------------------------
 
-### ⚠️ **Challenges Faced:**    
+> ### ⚠️ **Challenges Faced:**    
 > During the development of the project, some challenges were faced:  
 
 * *Security and IAM:*  
@@ -159,7 +165,7 @@ These logs help monitor chatbot behavior, diagnose issues and track events in re
 
 ---------------------------------------------------------------------------------------------------
   
-### 🤖 **How to Use the Chatbot:**  
+> ### 🤖 **How to Use the Chatbot:**  
 > This section explains in a simple and objective way how to interact with the legal chatbot:
 
 🟣 Search for the bot on Telegram:  

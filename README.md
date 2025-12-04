@@ -21,9 +21,15 @@ Este projeto consiste em um chatbot jurídico baseado em RAG (Retrieval-Augmente
   <img src="https://img.shields.io/badge/ChromaDB-2b6216?style=flat&logo=chromadb" alt="ChromaDB"/>    
   <img src="https://img.shields.io/badge/Python-2D8E7D?style=flat&logo=python&logoColor=white" alt="Python Badge"/> 
 
-</div><br>
+</div><br>  
 
-### 📁 **Estrutura de Diretórios:**  
+<!-- Architecture -->  
+<div align="center">  
+  <<img src="assets/arquitetura.gif" alt="Architecture" width="860"/>  
+  <p>Arquitetura da Aplicação</p>  
+</div>  
+
+> ### 📁 **Estrutura de Diretórios:**  
 > A organização deste repositório foi planejada para manter o código limpo, modular e fácil de navegar. Os diretórios principais separam os assets visuais, o núcleo do chatbot e o dataset utilizado no processamento. Além disso, arquivos essenciais como documentação e dependências estão na raiz do projeto, garantindo uma estrutura simples e objetiva para desenvolvimento, manutenção e futuras extensões:  
 
 
@@ -45,15 +51,14 @@ Este projeto consiste em um chatbot jurídico baseado em RAG (Retrieval-Augmente
 
 ----------------------------------------------------------------------------------------------------
 
-### 🛠️ **Desenvolvimento do Projeto:**  
-
+> ### 🛠️ **Desenvolvimento do Projeto:**  
 > Foi realizada a preparação do ambiente na EC2, incluindo instalação de dependências, configuração de acesso AWS e criação do pipeline de execução. Em seguida, foi implementado o fluxo completo de RAG (Retrieval-Augmented Generation), envolvendo:  
 
 🟣 Extração e processamento dos documentos jurídicos enviados ao bucket S3.  
 
 🟣 Geração de embeddings utilizando o modelo **amazon.titan-embed-text-v2:0**.  
   
-🟣 Indexação das representações vetoriais no banco vetorial escolhido para o projeto.  
+🟣 Indexação das representações vetoriais no banco vetorial ChromaDB.  
   
 🟣 Configuração da cadeia de consulta, integrando busca semântica + geração de resposta.  
   
@@ -61,8 +66,8 @@ Este projeto consiste em um chatbot jurídico baseado em RAG (Retrieval-Augmente
    
 > Para a etapa de geração e compreensão de texto foi utilizado o modelo **us.amazon.nova-micro-v1:0** da Bedrock.  
 
-### ☁️ **Infraestrutura Cloud:**  
-
+> ### ☁️ **Infraestrutura Cloud:**  
+> 
 > O desenvolvimento do Chatbot Jurídico RAG foi estruturado em etapas para garantir a integração fluida entre todos os componentes da arquitetura AWS. O projeto foi construído para rodar em uma instância Amazon EC2, responsável por orquestrar todo o fluxo de processamento, desde a recepção da mensagem no Telegram até a consulta aos documentos hospedados na Amazon S3.  
 >
 > * Role IAM criada com as devidas permissões: BedrockLangChainEC2Role
@@ -146,8 +151,7 @@ Esses logs permitem monitorar o comportamento do chatbot, diagnosticar falhas e 
 
 ---------------------------------------------------------------------------------------------------------------------------
 
-### ⚠️ **Desafio Encontrados:**    
-
+> ### ⚠️ **Desafio Encontrados:**    
 > Durante o desenvolvimento do projeto, alguns desafios foram encontrados:    
 
 * *Segurança e IAM:*   
@@ -167,7 +171,7 @@ Esses logs permitem monitorar o comportamento do chatbot, diagnosticar falhas e 
 
 ---------------------------------------------------------------------------------------------------
   
-### 🤖 **Como Utilizar o Chatbot:**  
+> ### 🤖 **Como Utilizar o Chatbot:**  
 > Esta seção explica, de forma simples e objetiva, como interagir com o chatbot jurídico desenvolvido:   
 
 🟣 No Telegram pesquise pelo bot:        
@@ -181,7 +185,7 @@ Esses logs permitem monitorar o comportamento do chatbot, diagnosticar falhas e 
 
 ---------------------------------------------------------------------------------------------------
 
-### 👨‍💻 **Desenvolvedores:**  
+> ### 👨‍💻 **Desenvolvedores:**  
 <!-- Developers Table -->
 <table>
 
