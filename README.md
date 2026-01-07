@@ -25,7 +25,7 @@ Este projeto consiste em um chatbot jurídico baseado em RAG (Retrieval-Augmente
 
 <!-- Architecture -->  
 <div align="center">  
-  <<img src="assets/arquitetura.gif" alt="Architecture" width="860"/>  
+  <img src="assets/arquitetura.gif" alt="Architecture" width="860"/>  
   <p>Arquitetura da Aplicação</p>  
 </div>  
 
